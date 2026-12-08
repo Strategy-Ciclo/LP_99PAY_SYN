@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Renegocie com a 99</title>
+  <style>
+    :root { --yellow:#f4d400; --black:#111111; --text-soft:rgba(17,17,17,.72); --white:#ffffff; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:Inter,Arial,sans-serif; background:var(--yellow); color:var(--black); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+    .container { width:100%; max-width:720px; text-align:center; }
+    .logo { width:96px; height:96px; object-fit:cover; border-radius:24px; margin:0 auto 24px; box-shadow:0 20px 40px rgba(0,0,0,.12); background:var(--yellow); }
+    h1 { font-size:clamp(2.2rem,5vw,4rem); line-height:.95; letter-spacing:-.05em; margin-bottom:18px; }
+    .container > p { font-size:1.05rem; line-height:1.7; color:var(--text-soft); max-width:560px; margin:0 auto 32px; }
+    .buttons { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; align-items:center; }
+    .btn { min-width:180px; padding:16px 24px; border-radius:16px; font-weight:700; font-size:1rem; text-decoration:none; transition:all .3s ease; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-family:inherit; }
+    .btn-primary { background:var(--black); color:var(--white); border:0; box-shadow:0 15px 35px rgba(0,0,0,.25); position:relative; overflow:hidden; transform:scale(1.05); animation:pulse 2s infinite; }
+    .btn-primary::after { content:""; position:absolute; top:-50%; left:-60%; width:20%; height:200%; background:rgba(255,255,255,.2); transform:rotate(30deg); animation:shine 3s infinite; pointer-events:none; }
+    @keyframes pulse { 0%,100% { transform:scale(1.05); box-shadow:0 15px 35px rgba(0,0,0,.25); } 50% { transform:scale(1.1); box-shadow:0 20px 45px rgba(0,0,0,.35); } }
+    @keyframes shine { 0% { left:-60%; } 20%,100% { left:120%; } }
+    .modal-backdrop { position:fixed; inset:0; z-index:100; background:rgba(0,0,0,.65); display:flex; align-items:center; justify-content:center; padding:20px; }
+    .modal-backdrop[hidden] { display:none; }
+    .modal { background:#fff; width:100%; max-width:400px; border-radius:24px; padding:30px 24px 24px; text-align:center; position:relative; box-shadow:0 24px 70px rgba(0,0,0,.25); }
+    .modal h2 { font-size:1.5rem; margin:8px 0 14px; }
+    .modal .phone { font-size:clamp(1.6rem,6vw,2rem); font-weight:800; letter-spacing:-.03em; margin-bottom:20px; }
+    .modal .modal-actions { display:flex; flex-direction:column; gap:10px; }
+    .modal .action { border:0; border-radius:14px; padding:15px; font:700 1rem Inter,Arial,sans-serif; text-decoration:none; cursor:pointer; display:block; }
+    .modal .call { background:var(--black); color:#fff; }
+    .modal .copy { background:var(--yellow); color:var(--black); }
+    .modal .help { margin-top:16px; font-size:.87rem; line-height:1.5; color:#555; }
+    .close { position:absolute; top:12px; right:14px; border:0; background:transparent; font-size:1.8rem; cursor:pointer; padding:4px 8px; color:#333; }
+    @media(max-width:640px) { .buttons { flex-direction:column; } .btn { width:100%; } .btn-primary { transform:scale(1); animation:pulse-mobile 2s infinite; } }
+    @keyframes pulse-mobile { 0%,100% { transform:scale(1); } 50% { transform:scale(1.03); } }
+    @media(prefers-reduced-motion:reduce) { .btn-primary,.btn-primary::after { animation:none; } }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <img src="https://gsvc.pgmais.com.br/comercial/RCS/99PAY/99pay.png" alt="Logo 99" class="logo">
+    <h1>Renegocie seu empréstimo de forma simples</h1>
+    <p>Escolha a melhor opção para renegociar sua pendência com rapidez e segurança.</p>
+    <div class="buttons">
+      <a href="https://cutt.ly/qyHZpE8H" class="btn btn-primary">WhatsApp</a>
+      <a href="https://cutt.ly/zyHZp7jT" class="btn btn-primary">App 99Pay</a>
+      <button type="button" class="btn btn-primary" id="openCentral">Central de atendimento</button>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="centralModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="centralTitle" aria-describedby="centralHelp">
+      <button class="close" type="button" id="closeCentral" aria-label="Fechar">&times;</button>
+      <div aria-hidden="true" style="font-size:2rem">☎</div>
+      <h2 id="centralTitle">Central de atendimento</h2>
+      <div class="phone">0800 993 9133</div>
+      <div class="modal-actions">
+        <a class="action call" href="tel:08009939133">Ligar agora</a>
+        <button class="action copy" type="button" id="copyCentral">Copiar número</button>
+      </div>
+      <p class="help" id="centralHelp">Se estiver no WhatsApp e a ligação não abrir, copie o número e disque pelo aplicativo Telefone do seu celular.</p>
+    </section>
+  </div>
+
+  <script>
+    const modal = document.getElementById('centralModal');
+    const openButton = document.getElementById('openCentral');
+    const closeButton = document.getElementById('closeCentral');
+    const copyButton = document.getElementById('copyCentral');
+    openButton.addEventListener('click', () => { modal.hidden = false; closeButton.focus(); });
+    function closeModal() { modal.hidden = true; openButton.focus(); }
+    closeButton.addEventListener('click', closeModal);
+    modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+    document.addEventListener('keydown', event => {
+      if (modal.hidden) return;
+      if (event.key === 'Escape') closeModal();
+      if (event.key === 'Tab') {
+        const focusable = [...modal.querySelectorAll('button, a[href]')];
+        const first = focusable[0], last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    });
+    copyButton.addEventListener('click', async () => {
+      const number = '08009939133';
+      let copied = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(number);
+          copied = true;
+        }
+      } catch (_) {}
+      if (!copied) {
+        const input = document.createElement('textarea');
+        input.value = number;
+        input.style.position = 'fixed'; input.style.opacity = '0';
+        document.body.appendChild(input); input.focus(); input.select();
+        try { copied = document.execCommand('copy'); } catch (_) {}
+        input.remove();
+      }
+      copyButton.textContent = copied ? 'Número copiado!' : 'Selecione o número acima para copiar';
+      copyButton.focus();
+    });
+  </script>
+</body>
+</html>
